@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
+import fs from 'fs';
 import http from 'http';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -18,6 +19,62 @@ const __dirname = path.dirname(__filename);
 const PORT = Number(process.env.PORT) || 3000;
 const isProduction = process.env.NODE_ENV === 'production';
 
+const LOCAL_DEV_ORIGINS = [
+  'http://localhost:3000',
+  'http://127.0.0.1:3000',
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+];
+
+function normalizeOrigin(raw) {
+  if (typeof raw !== 'string') return '';
+  const trimmed = raw.trim().replace(/\/+$/, '');
+  if (!trimmed) return '';
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return '';
+    }
+    return parsed.origin;
+  } catch {
+    return '';
+  }
+}
+
+function buildAllowedOriginsSet() {
+  const configured = String(process.env.ALLOWED_ORIGINS || '')
+    .split(',')
+    .map(normalizeOrigin)
+    .filter(Boolean);
+
+  const appOrigin = normalizeOrigin(process.env.APP_URL || '');
+  const defaults = isProduction
+    ? ['http://localhost:3000', 'http://localhost:5173']
+    : LOCAL_DEV_ORIGINS;
+
+  const set = new Set([...configured, ...defaults]);
+  if (appOrigin) {
+    set.add(appOrigin);
+  }
+  return set;
+}
+
+const allowedOrigins = buildAllowedOriginsSet();
+
+function isOriginAllowed(origin, req) {
+  if (!origin) return true;
+  const normalized = normalizeOrigin(origin);
+  if (!normalized) return false;
+  if (allowedOrigins.has(normalized)) return true;
+
+  const host = req?.get?.('host');
+  if (host) {
+    const sameOrigin = `${req.protocol}://${host}`;
+    if (normalized === sameOrigin) return true;
+  }
+  return false;
+}
+
 async function startServer() {
   const app = express();
   const httpServer = http.createServer(app);
@@ -25,12 +82,46 @@ async function startServer() {
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '2mb' }));
 
+  app.use((req, res, next) => {
+    const origin = req.headers.origin;
+    if (origin) {
+      if (!isOriginAllowed(origin, req)) {
+        if (req.method === 'OPTIONS' || req.path.startsWith('/api/')) {
+          return res.status(403).json({ error: 'CORS origin not allowed.' });
+        }
+        return next();
+      }
+      const normalized = normalizeOrigin(origin);
+      res.setHeader('Access-Control-Allow-Origin', normalized);
+      res.setHeader('Vary', 'Origin');
+      res.setHeader('Access-Control-Allow-Credentials', 'true');
+      res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+    }
+
+    if (req.method === 'OPTIONS') {
+      return res.sendStatus(204);
+    }
+    return next();
+  });
+
   // Socket.IO for real-time chat, room presence, and WebRTC signaling
   const io = new SocketIOServer(httpServer, {
     path: '/socket.io',
     destroyUpgrade: false,
     cors: {
-      origin: true,
+      origin(origin, callback) {
+        if (!origin) {
+          return callback(null, true);
+        }
+        const normalized = normalizeOrigin(origin);
+        if (normalized && allowedOrigins.has(normalized)) {
+          return callback(null, true);
+        }
+        return callback(new Error('CORS origin not allowed'), false);
+      },
+      methods: ['GET', 'POST'],
+      allowedHeaders: ['Authorization', 'Content-Type'],
       credentials: true,
     },
   });
@@ -79,10 +170,28 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(__dirname, 'dist');
-    app.use(express.static(distDir));
-    app.get('*', (req, res) => {
-      res.sendFile(path.join(distDir, 'index.html'));
-    });
+    const distIndexPath = path.join(distDir, 'index.html');
+
+    if (fs.existsSync(distIndexPath)) {
+      app.use(express.static(distDir));
+      app.get('*', (req, res) => {
+        res.sendFile(distIndexPath);
+      });
+    } else {
+      app.get('/', (req, res) => {
+        res.json({
+          ok: true,
+          service: '1-on-1 Mentorship Platform Backend',
+          mode: 'api-only',
+          supabaseConfigured: isSupabaseConfigured,
+          endpoints: {
+            health: '/api/health',
+            socketio: '/socket.io',
+            yjs: '/yjs',
+          },
+        });
+      });
+    }
   }
 
   httpServer.listen(PORT, '0.0.0.0', () => {

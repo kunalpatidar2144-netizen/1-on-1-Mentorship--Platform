@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { io } from 'socket.io-client';
-import { apiRequest, getAccessToken } from '@/lib/api.js';
+import { apiRequest, getAccessToken, getApiBaseUrl } from '@/lib/api.js';
 
 function mergeMessagesIdempotent(existing, incomingList) {
   if (!Array.isArray(incomingList) || incomingList.length === 0) return existing;
@@ -168,7 +168,8 @@ export function useSocketChat({
         return;
       }
 
-      socketInstance = io({
+      const apiBaseUrl = getApiBaseUrl();
+      const socketOptions = {
         path: '/socket.io',
         auth: async (cb) => {
           try {
@@ -182,7 +183,9 @@ export function useSocketChat({
         reconnectionAttempts: Infinity,
         reconnectionDelay: 1000,
         reconnectionDelayMax: 5000,
-      });
+      };
+
+      socketInstance = apiBaseUrl ? io(apiBaseUrl, socketOptions) : io(socketOptions);
 
       socketInstanceRef.current = socketInstance;
       setSocket(socketInstance);

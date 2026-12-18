@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import * as Y from 'yjs';
 import { WebsocketProvider } from 'y-websocket';
 import { MonacoBinding } from 'y-monaco';
-import { getFreshAccessToken } from '@/lib/api.js';
+import { getFreshAccessToken, getWebSocketUrl } from '@/lib/api.js';
 import { supabase } from '@/lib/supabase.js';
 import { isSupportedEditorLanguage } from '@/lib/editorLanguages.js';
 
@@ -156,8 +156,7 @@ export function useYjsEditor({ documentKey, profile, enabled = true }) {
         return;
       }
 
-      const wsProto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const serverUrl = `${wsProto}//${window.location.host}/yjs`;
+      const serverUrl = getWebSocketUrl('/yjs');
 
       const provider = new WebsocketProvider(serverUrl, documentKey, ydoc, {
         params: { token },

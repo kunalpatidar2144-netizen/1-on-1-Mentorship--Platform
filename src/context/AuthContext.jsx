@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { apiRequest } from '@/lib/api.js';
+import { apiRequest, getApiUrl } from '@/lib/api.js';
 import { clearSessionsCache } from '@/hooks/useDashboardSessions.js';
 import { clearRouteHistory } from '@/lib/routeHistory.js';
 import { isClientSupabaseConfigured, supabase } from '@/lib/supabase.js';
@@ -71,7 +71,7 @@ export function AuthProvider({ children }) {
     const healthController = new AbortController();
 
     async function init() {
-      const healthPromise = fetch('/api/health', { signal: healthController.signal })
+      const healthPromise = fetch(getApiUrl('/api/health'), { signal: healthController.signal })
         .then((res) => (res.ok ? res.json() : null))
         .catch(() => null);
 

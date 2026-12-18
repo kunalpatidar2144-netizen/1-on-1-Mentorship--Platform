@@ -1,5 +1,47 @@
 import { supabase } from './supabase.js';
 
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
+
+export function getApiBaseUrl() {
+  return API_BASE_URL;
+}
+
+export function getApiUrl(path = '') {
+  const raw = String(path || '').trim();
+  if (/^https?:\/\//i.test(raw)) {
+    return raw;
+  }
+  const normalizedPath = raw ? (raw.startsWith('/') ? raw : `/${raw}`) : '';
+  if (!API_BASE_URL) {
+    return normalizedPath || '/';
+  }
+  return `${API_BASE_URL}${normalizedPath}`;
+}
+
+export function getWebSocketUrl(path = '') {
+  const raw = String(path || '').trim();
+  if (/^wss?:\/\//i.test(raw)) {
+    return raw;
+  }
+  const normalizedPath = raw ? (raw.startsWith('/') ? raw : `/${raw}`) : '';
+
+  if (API_BASE_URL) {
+    try {
+      const parsed = new URL(API_BASE_URL);
+      const wsProto = parsed.protocol === 'https:' ? 'wss:' : 'ws:';
+      const basePath = parsed.pathname.replace(/\/+$/, '');
+      return `${wsProto}//${parsed.host}${basePath}${normalizedPath}`;
+    } catch {
+      const stripped = API_BASE_URL.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+      const wsProto = /^https:\/\//i.test(API_BASE_URL) ? 'wss:' : 'ws:';
+      return `${wsProto}//${stripped}${normalizedPath}`;
+    }
+  }
+
+  const wsProto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  return `${wsProto}//${window.location.host}${normalizedPath}`;
+}
+
 export async function getAccessToken() {
   if (!supabase) return null;
   const { data } = await supabase.auth.getSession();
@@ -41,7 +83,7 @@ export async function apiRequest(path, options = {}) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const response = await fetch(path, {
+  const response = await fetch(getApiUrl(path), {
     ...options,
     headers,
   });
