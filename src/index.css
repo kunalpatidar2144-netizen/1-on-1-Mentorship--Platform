@@ -1,0 +1,262 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --background: #FFFFFF;
+    --background-secondary: #FAFAF8;
+    --foreground: #080808;
+    --card: #FFFFFF;
+    --card-foreground: #080808;
+    --sidebar: #FAFAF8;
+    --sidebar-foreground: #080808;
+    --popover: #FFFFFF;
+    --popover-foreground: #080808;
+    --primary: #080808;
+    --primary-foreground: #FFFFFF;
+    --lavender: #E9E4FF;
+    --soft-cyan: #DDF5F6;
+    --pale-lime: #F0F5D9;
+    --secondary: #FAFAF8;
+    --secondary-foreground: #080808;
+    --muted: #F3F3F0;
+    --muted-foreground: #777777;
+    --accent: #E9E4FF;
+    --accent-foreground: #080808;
+    --border: #EAEAEA;
+    --input: #E2E2E0;
+    --ring: #080808;
+    --success: #15803D;
+    --destructive: #DC2626;
+    --destructive-foreground: #FFFFFF;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: #0B0B0D;
+    --background-secondary: #121216;
+    --foreground: #F5F5F7;
+    --card: #131317;
+    --card-foreground: #F5F5F7;
+    --sidebar: #0F0F13;
+    --sidebar-foreground: #F5F5F7;
+    --popover: #18181E;
+    --popover-foreground: #F5F5F7;
+    --primary: #F5F5F7;
+    --primary-foreground: #080808;
+    --lavender: #221E36;
+    --soft-cyan: #14262A;
+    --pale-lime: #1E2414;
+    --secondary: #1A1A20;
+    --secondary-foreground: #F5F5F7;
+    --muted: #18181D;
+    --muted-foreground: #9A9AA0;
+    --accent: #221E36;
+    --accent-foreground: #F5F5F7;
+    --border: #24242B;
+    --input: #2C2C35;
+    --ring: #D4CEFF;
+    --success: #34D399;
+    --destructive: #EF4444;
+    --destructive-foreground: #FFFFFF;
+  }
+
+  html {
+    color-scheme: light;
+    scrollbar-gutter: stable;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    font-family: "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--background);
+    color: var(--foreground);
+    overflow-x: clip;
+    transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1), color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  code, pre, .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-background-secondary: var(--background-secondary);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-lavender: var(--lavender);
+  --color-soft-cyan: var(--soft-cyan);
+  --color-pale-lime: var(--pale-lime);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+}
+
+/* Subtle LUMO-inspired pastel surface gradients */
+.bg-pastel-hero {
+  background-color: #FFFFFF;
+  background-image:
+    radial-gradient(58% 64% at 14% 18%, rgba(233, 228, 255, 0.65) 0%, transparent 65%),
+    radial-gradient(52% 58% at 86% 18%, rgba(221, 245, 246, 0.7) 0%, transparent 65%),
+    radial-gradient(55% 60% at 58% 92%, rgba(240, 245, 217, 0.65) 0%, transparent 65%);
+}
+
+.dark .bg-pastel-hero {
+  background-color: #0B0B0D;
+  background-image:
+    radial-gradient(58% 64% at 14% 18%, rgba(233, 228, 255, 0.08) 0%, transparent 65%),
+    radial-gradient(52% 58% at 86% 18%, rgba(221, 245, 246, 0.07) 0%, transparent 65%),
+    radial-gradient(55% 60% at 58% 92%, rgba(240, 245, 217, 0.06) 0%, transparent 65%);
+}
+
+.bg-pastel-mentor {
+  background: linear-gradient(135deg, rgba(233, 228, 255, 0.72) 0%, #FFFFFF 55%, rgba(221, 245, 246, 0.58) 100%);
+}
+
+.dark .bg-pastel-mentor {
+  background: linear-gradient(135deg, rgba(34, 30, 54, 0.9) 0%, #131317 55%, rgba(20, 38, 42, 0.8) 100%);
+}
+
+.bg-pastel-student {
+  background: linear-gradient(135deg, rgba(221, 245, 246, 0.78) 0%, #FFFFFF 55%, rgba(240, 245, 217, 0.68) 100%);
+}
+
+.dark .bg-pastel-student {
+  background: linear-gradient(135deg, rgba(20, 38, 42, 0.88) 0%, #131317 55%, rgba(30, 36, 20, 0.82) 100%);
+}
+
+.bg-pastel-mesh {
+  background: linear-gradient(135deg, rgba(233, 228, 255, 0.55) 0%, rgba(221, 245, 246, 0.55) 50%, rgba(240, 245, 217, 0.58) 100%);
+}
+
+.dark .bg-pastel-mesh {
+  background: linear-gradient(135deg, rgba(34, 30, 54, 0.75) 0%, rgba(20, 38, 42, 0.75) 50%, rgba(30, 36, 20, 0.75) 100%);
+}
+
+.bg-pastel-lavender {
+  background: linear-gradient(145deg, rgba(233, 228, 255, 0.45) 0%, #FFFFFF 70%);
+}
+
+.dark .bg-pastel-lavender {
+  background: linear-gradient(145deg, rgba(34, 30, 54, 0.55) 0%, #131317 70%);
+}
+
+.bg-pastel-lime {
+  background: linear-gradient(145deg, rgba(240, 245, 217, 0.55) 0%, #FFFFFF 70%);
+}
+
+.dark .bg-pastel-lime {
+  background: linear-gradient(145deg, rgba(30, 36, 20, 0.55) 0%, #131317 70%);
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes overlayIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes panelPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-page-enter {
+  animation: pageEnter 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-fade-in {
+  animation: overlayIn 160ms ease-out both;
+}
+
+.animate-overlay-in {
+  animation: overlayIn 160ms ease-out both;
+}
+
+.animate-panel-in {
+  animation: panelPopIn 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Yjs remote cursor & selection styling for Monaco Editor */
+.yRemoteSelection {
+  background-color: rgba(139, 92, 246, 0.16);
+}
+
+.yRemoteSelectionHead {
+  position: absolute;
+  border-left: 2px solid #080808;
+  border-top: 2px solid #080808;
+  border-bottom: 2px solid #080808;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.dark .yRemoteSelectionHead {
+  border-color: #DDF5F6;
+}
+
+.yRemoteSelectionHead::after {
+  position: absolute;
+  content: "";
+  border: 3px solid #080808;
+  border-radius: 3px;
+  left: -4px;
+  top: -5px;
+}
+
+.dark .yRemoteSelectionHead::after {
+  border-color: #DDF5F6;
+}

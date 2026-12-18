@@ -1,0 +1,6 @@
+{
+  "name": "1 on 1 Mentor-Student Platform",
+  "description": "Private 1-on-1 live coding mentorship platform with real-time collaborative Monaco + Yjs editing, Socket.IO chat, and WebRTC video/audio calling.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
